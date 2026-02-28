@@ -7,11 +7,10 @@ use crate::{
 };
 use bevy::{
     prelude::{
-        default, Added, AssetServer, Assets, Commands, Entity, Handle, Image,
-        OrthographicProjection, Query, Res, ResMut, Transform, Vec2, With, Without,
+        default, Added, AssetServer, Assets, Commands, Entity, Image, Mesh2d,
+        MeshMaterial2d, Projection, Query, Res, ResMut, Transform, Vec2, With, Without,
     },
-    render::texture::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor},
-    sprite::MaterialMesh2dBundle,
+    image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor},
 };
 
 pub(crate) fn initial_load_parallax_layers(
@@ -38,15 +37,12 @@ pub(crate) fn initial_load_parallax_layers(
                     offset: parallax.offset,
                     flags: parallax.flags,
                 },
-                MaterialMesh2dBundle {
-                    mesh: parallax_mesh.handle(),
-                    material: materials.add(ParallaxMaterial::new(
-                        asset_server.load(parallax.image),
-                        parallax.color,
-                    )),
-                    transform,
-                    ..default()
-                },
+                Mesh2d(parallax_mesh.handle()),
+                MeshMaterial2d(materials.add(ParallaxMaterial::new(
+                    asset_server.load(parallax.image),
+                    parallax.color,
+                ))),
+                transform,
             ))
             .remove::<ParallaxLayer>();
 
@@ -63,28 +59,31 @@ pub(crate) fn process_new_parallax_layer_data(
         (
             &mut Transform,
             &mut ParallaxLayerData,
-            &Handle<ParallaxMaterial>,
+            &MeshMaterial2d<ParallaxMaterial>,
         ),
         Added<ParallaxLayerData>,
     >,
     mut materials: ResMut<Assets<ParallaxMaterial>>,
     mut images: ResMut<Assets<Image>>,
-    camera_query: Query<&OrthographicProjection, With<ParallaxCamera>>,
+    camera_query: Query<&Projection, With<ParallaxCamera>>,
     parallax_context: Res<ParallaxContext>,
 ) {
-    let camera_projection = camera_query
-        .get_single()
+    let projection = camera_query
+        .single()
         .expect("There should be exactly one parallax camera");
+    let Projection::Orthographic(camera_projection) = projection else {
+        panic!("Parallax camera should use orthographic projection");
+    };
 
     let camera_size = camera_projection.area.half_size() * 2.0;
 
     for (mut transform, mut parallax, material) in new_parallax_layers_query.iter_mut() {
         let material = materials
-            .get_mut(material)
+            .get_mut(&*material)
             .expect("Parallax material should be loaded");
 
         let mut image = images
-            .get(material.image_handle())
+            .get(&material.image_handle())
             .expect("Image should be loaded")
             .clone();
 
@@ -159,7 +158,7 @@ pub(crate) fn move_parallax_layers(
     camera_query: Query<&Transform, With<ParallaxCamera>>,
 ) {
     let camera_transform = camera_query
-        .get_single()
+        .single()
         .expect("There should be exactly one parallax camera");
 
     let camera_translation = camera_transform.translation.truncate();

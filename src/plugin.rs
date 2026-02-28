@@ -1,8 +1,9 @@
 use crate::{material::*, resources::*, systems::*};
 use bevy::{
-    asset::load_internal_asset,
-    prelude::{default, App, Handle, Plugin, PostUpdate, Shader, Update},
-    sprite::Material2dPlugin,
+    asset::{load_internal_asset, uuid_handle},
+    prelude::{default, App, Handle, Plugin, PostUpdate, Update},
+    shader::Shader,
+    sprite_render::Material2dPlugin,
 };
 
 /// A plugin for setting up and managing parallax layers in the application.
@@ -25,7 +26,7 @@ use bevy::{
 pub struct ParallaxPlugin(ParallaxConfig);
 
 pub(crate) const PARALLAX_SHADER_HANDLE: Handle<Shader> =
-    Handle::weak_from_u128(15425869855826893231);
+    uuid_handle!("d613b2e7-7773-4dff-9bf0-154258698523");
 
 impl Plugin for ParallaxPlugin {
     fn build(&self, app: &mut App) {

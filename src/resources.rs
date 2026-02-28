@@ -1,6 +1,5 @@
 use bevy::{
-    prelude::{Assets, FromWorld, Mesh, Rectangle, Resource, World},
-    sprite::Mesh2dHandle,
+    prelude::{Assets, FromWorld, Handle, Mesh, Rectangle, Resource, World},
 };
 
 /// Configuration for parallax effects.
@@ -82,12 +81,12 @@ impl ParallaxContext {
 
 /// Mesh resource used for parallax layers.
 #[derive(Resource)]
-pub(crate) struct ParallaxMesh(Mesh2dHandle);
+pub(crate) struct ParallaxMesh(Handle<Mesh>);
 
 impl ParallaxMesh {
     #[inline]
     #[must_use]
-    pub fn handle(&self) -> Mesh2dHandle {
+    pub fn handle(&self) -> Handle<Mesh> {
         self.0.clone()
     }
 }
@@ -95,7 +94,7 @@ impl ParallaxMesh {
 impl FromWorld for ParallaxMesh {
     fn from_world(world: &mut World) -> Self {
         let mut meshes = world.get_resource_mut::<Assets<Mesh>>().unwrap();
-        Self(meshes.add(Rectangle::default()).into())
+        Self(meshes.add(Rectangle::default()))
     }
 }
 

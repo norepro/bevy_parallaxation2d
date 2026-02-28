@@ -1,15 +1,16 @@
 use crate::plugin::PARALLAX_SHADER_HANDLE;
 use bevy::{
-    prelude::{Asset, Color, Handle, Image, TypePath, Vec2},
-    render::render_resource::{AsBindGroup, ShaderRef},
-    sprite::Material2d,
+    prelude::{Asset, Handle, Image, LinearRgba, TypePath, Vec2},
+    render::render_resource::AsBindGroup,
+    shader::ShaderRef,
+    sprite_render::Material2d,
 };
 
 /// Material for parallax rendering.
 #[derive(AsBindGroup, Clone, Asset, TypePath)]
 pub(crate) struct ParallaxMaterial {
     #[uniform(0)]
-    color: Color,
+    color: LinearRgba,
     #[uniform(0)]
     depth: Vec2,
     #[uniform(0)]
@@ -24,9 +25,9 @@ pub(crate) struct ParallaxMaterial {
 impl ParallaxMaterial {
     #[inline]
     #[must_use]
-    pub fn new(image: Handle<Image>, color: Color) -> Self {
+    pub fn new(image: Handle<Image>, color: impl Into<LinearRgba>) -> Self {
         Self {
-            color,
+            color: color.into(),
             depth: Vec2::ZERO,
             offset: Vec2::ZERO,
             repeat_scale: Vec2::ONE,

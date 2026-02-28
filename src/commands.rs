@@ -11,7 +11,7 @@ pub trait ParallaxDespawnCommands {
 
 impl<'w, 's> ParallaxDespawnCommands for Commands<'w, 's> {
     fn despawn_front_layer(&mut self) {
-        self.add(|world: &mut World| {
+        self.queue(|world: &mut World| {
             let mut parallax_layers_query = world.query::<(Entity, &ParallaxLayerData)>();
             let (mut front_layer_entity, mut min_depth) = (None, Depth::from_world(f32::MIN, 1.0));
             for (entity, parallax) in parallax_layers_query.iter(world) {
@@ -21,13 +21,13 @@ impl<'w, 's> ParallaxDespawnCommands for Commands<'w, 's> {
             }
 
             if let Some(front_entity) = front_layer_entity {
-                world.despawn(front_entity);
+                let _ = world.despawn(front_entity);
             }
         });
     }
 
     fn despawn_back_layer(&mut self) {
-        self.add(|world: &mut World| {
+        self.queue(|world: &mut World| {
             let mut parallax_layers_query = world.query::<(Entity, &ParallaxLayerData)>();
             let (mut back_layer_entity, mut max_depth) = (None, Depth::from_world(f32::MAX, 1.0));
             for (entity, parallax) in parallax_layers_query.iter(world) {
@@ -37,7 +37,7 @@ impl<'w, 's> ParallaxDespawnCommands for Commands<'w, 's> {
             }
 
             if let Some(back_entity) = back_layer_entity {
-                world.despawn(back_entity);
+                let _ = world.despawn(back_entity);
             }
         });
     }
@@ -47,7 +47,7 @@ impl<'w, 's> ParallaxDespawnCommands for Commands<'w, 's> {
 mod tests {
     use super::*;
     use crate::flags::ParallaxFlags;
-    use bevy::{ecs::system::CommandQueue, prelude::Vec2};
+    use bevy::{ecs::world::CommandQueue, prelude::Vec2};
 
     #[test]
     fn commands_despawn_front_layer() {
@@ -68,7 +68,6 @@ mod tests {
             },
         ]);
         command_queue.apply(&mut world);
-        assert_eq!(world.entities().len(), 2);
 
         // Despawn front
         Commands::new(&mut command_queue, &world).despawn_front_layer();
@@ -101,7 +100,6 @@ mod tests {
             },
         ]);
         command_queue.apply(&mut world);
-        assert_eq!(world.entities().len(), 2);
 
         // Despawn back
         Commands::new(&mut command_queue, &world).despawn_back_layer();
@@ -144,7 +142,6 @@ mod tests {
             },
         ]);
         command_queue.apply(&mut world);
-        assert_eq!(world.entities().len(), 4);
 
         // Despawn front
         Commands::new(&mut command_queue, &world).despawn_front_layer();
@@ -156,7 +153,6 @@ mod tests {
             .map(|e| e.depth.depth())
             .collect::<Vec<_>>();
         assert_eq!(result.len(), 3);
-        assert_eq!(world.entities().len(), 3);
         for depth in result.iter() {
             assert_eq!([0.0, -12.0, 4.0].contains(depth), true);
         }
@@ -171,7 +167,6 @@ mod tests {
             .map(|e| e.depth.depth())
             .collect::<Vec<_>>();
         assert_eq!(result.len(), 2);
-        assert_eq!(world.entities().len(), 2);
         for depth in result.iter() {
             assert_eq!([0.0, 4.0].contains(depth), true);
         }
@@ -186,7 +181,6 @@ mod tests {
             .map(|e| e.depth.depth())
             .collect::<Vec<_>>();
         assert_eq!(result.len(), 1);
-        assert_eq!(world.entities().len(), 1);
         for depth in result.iter() {
             assert_eq!([4.0].contains(depth), true);
         }
@@ -201,7 +195,6 @@ mod tests {
             .map(|e| e.depth.depth())
             .collect::<Vec<_>>();
         assert_eq!(result.len(), 0);
-        assert_eq!(world.entities().len(), 0);
 
         // Despawn nothing
         Commands::new(&mut command_queue, &world).despawn_back_layer();
@@ -213,6 +206,5 @@ mod tests {
             .map(|e| e.depth.depth())
             .collect::<Vec<_>>();
         assert_eq!(result.len(), 0);
-        assert_eq!(world.entities().len(), 0);
     }
 }

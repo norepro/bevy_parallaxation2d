@@ -10,12 +10,12 @@ use bevy::prelude::{Color, Component, Vec2};
 ///
 /// ## Examples
 /// ```
-/// # use bevy::prelude::{Commands, Camera2dBundle};
+/// # use bevy::prelude::{Commands, Camera2d};
 /// use bevy_parallaxation2d::prelude::*;
 ///
 /// fn setup(mut commands: Commands) {
 ///     // Add the ParallaxCamera component to your camera entity to enable parallax effects.
-///     commands.spawn(Camera2dBundle::default()).insert(ParallaxCamera);
+///     commands.spawn(Camera2d).insert(ParallaxCamera);
 /// }
 /// ```
 #[derive(Default, Component, Debug)]

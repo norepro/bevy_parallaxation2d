@@ -1,4 +1,4 @@
-use bevy::{prelude::*, render::camera::ScalingMode};
+use bevy::{color::palettes::css, prelude::*, camera::ScalingMode};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
 use bevy_parallaxation2d::prelude::*;
 
@@ -11,7 +11,7 @@ const CAMERA_HEIGHT: f32 = 180.0;
 
 fn main() {
     App::new()
-        .insert_resource(ClearColor(Color::hex("29ADFF").unwrap()))
+        .insert_resource(ClearColor(Srgba::hex("29ADFF").unwrap().into()))
         .add_plugins((
             DefaultPlugins.set(ImagePlugin::default_nearest()),
             WorldInspectorPlugin::default(),
@@ -24,21 +24,23 @@ fn main() {
 
 fn setup(mut commands: Commands) {
     commands
-        .spawn(Camera2dBundle {
-            projection: OrthographicProjection {
+        .spawn((
+            Camera2d,
+            Projection::Orthographic(OrthographicProjection {
                 near: -1000.0,
                 far: 1000.0,
-                scaling_mode: ScalingMode::FixedVertical(CAMERA_HEIGHT),
-                ..default()
-            },
-            ..default()
-        })
+                scaling_mode: ScalingMode::FixedVertical {
+                    viewport_height: CAMERA_HEIGHT,
+                },
+                ..OrthographicProjection::default_2d()
+            }),
+        ))
         .insert(ParallaxCamera);
 
     commands.spawn_batch(vec![
         ParallaxLayer {
             image: "mountains_background.png",
-            color: Color::DARK_GRAY,
+            color: Color::Srgba(css::DARK_GRAY),
             depth: 90.0.into(),
             offset: Vec2::Y * 10.0,
             flags: ParallaxFlags::OFFSET_CAMERA_TOP,
@@ -71,7 +73,7 @@ fn move_camera(
     input: Res<ButtonInput<KeyCode>>,
 ) {
     let mut camera_transform = camera_query
-        .get_single_mut()
+        .single_mut()
         .expect("There should only be one Camera2d");
 
     let left = input.pressed(KeyCode::ArrowLeft) as u32 as f32;
@@ -92,7 +94,7 @@ fn toggle_back_layer(
         if *is_despawned {
             commands.spawn(ParallaxLayer {
                 image: "mountains_background.png",
-                color: Color::DARK_GRAY,
+                color: Color::Srgba(css::DARK_GRAY),
                 depth: 90.0.into(),
                 offset: Vec2::Y * 10.0,
                 flags: ParallaxFlags::OFFSET_CAMERA_TOP,

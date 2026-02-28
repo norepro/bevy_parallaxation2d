@@ -35,7 +35,7 @@ fn main() {
 fn setup(mut commands: Commands) {
     // Spawn parallax camera
     commands
-        .spawn(Camera2dBundle::default())
+        .spawn(Camera2d)
         .insert(ParallaxCamera);
 
     // Spawn parallax layers
@@ -63,4 +63,5 @@ cargo run --example mountains
 ## Compatibility
 | bevy | bevy_parallaxation2d |
 |------|----------------------|
+| 0.18 | 0.2                  |
 | 0.13 | 0.1                  |

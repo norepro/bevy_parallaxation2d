@@ -24,7 +24,7 @@
 //! fn setup(mut commands: Commands) {
 //!     // Spawn parallax camera
 //!     commands
-//!         .spawn(Camera2dBundle::default())
+//!         .spawn(Camera2d)
 //!         .insert(ParallaxCamera);
 //!
 //!     // Spawn:
