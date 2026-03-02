@@ -43,7 +43,7 @@ fn setup(mut commands: Commands) {
             color: Color::Srgba(css::DARK_GRAY),
             depth: 90.0.into(),
             offset: Vec2::Y * 10.0,
-            flags: ParallaxFlags::OFFSET_CAMERA_TOP,
+            flags: ParallaxFlags::OFFSET_CAMERA_TOP | ParallaxFlags::REPEAT_X_AXIS,
         },
         ParallaxLayer {
             image: "mountains_background.png",

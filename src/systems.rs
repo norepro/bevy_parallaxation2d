@@ -37,6 +37,7 @@ pub(crate) fn initial_load_parallax_layers(
                     offset: parallax.offset,
                     flags: parallax.flags,
                 },
+                ParallaxLayerPendingSetup,
                 Mesh2d(parallax_mesh.handle()),
                 MeshMaterial2d(materials.add(ParallaxMaterial::new(
                     asset_server.load(parallax.image),
@@ -55,13 +56,15 @@ pub(crate) fn initial_load_parallax_layers(
 }
 
 pub(crate) fn process_new_parallax_layer_data(
+    mut commands: Commands,
     mut new_parallax_layers_query: Query<
         (
+            Entity,
             &mut Transform,
             &mut ParallaxLayerData,
             &MeshMaterial2d<ParallaxMaterial>,
         ),
-        Added<ParallaxLayerData>,
+        With<ParallaxLayerPendingSetup>,
     >,
     mut materials: ResMut<Assets<ParallaxMaterial>>,
     mut images: ResMut<Assets<Image>>,
@@ -77,15 +80,15 @@ pub(crate) fn process_new_parallax_layer_data(
 
     let camera_size = camera_projection.area.half_size() * 2.0;
 
-    for (mut transform, mut parallax, material) in new_parallax_layers_query.iter_mut() {
-        let material = materials
-            .get_mut(&*material)
-            .expect("Parallax material should be loaded");
+    for (entity, mut transform, mut parallax, material) in new_parallax_layers_query.iter_mut() {
+        let Some(material) = materials.get_mut(&*material) else {
+            continue;
+        };
 
-        let mut image = images
-            .get(&material.image_handle())
-            .expect("Image should be loaded")
-            .clone();
+        let Some(image) = images.get(&material.image_handle()) else {
+            continue;
+        };
+        let mut image = image.clone();
 
         let image_dimensions = image.size_f32();
 
@@ -150,6 +153,8 @@ pub(crate) fn process_new_parallax_layer_data(
             .set_repeat_scale(scaled_image_dimensions / image_dimensions)
             .set_depth(depth_factor / scaled_image_dimensions)
             .set_offset(parallax.offset);
+
+        commands.entity(entity).remove::<ParallaxLayerPendingSetup>();
     }
 }
 

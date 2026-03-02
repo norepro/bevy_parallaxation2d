@@ -77,6 +77,10 @@ pub struct ParallaxLayer {
     pub flags: ParallaxFlags,
 }
 
+/// Marker component indicating this layer still needs image-dependent setup.
+#[derive(Component)]
+pub(crate) struct ParallaxLayerPendingSetup;
+
 /// Internal data structure for parallax layer configuration.
 #[derive(Component)]
 pub(crate) struct ParallaxLayerData {

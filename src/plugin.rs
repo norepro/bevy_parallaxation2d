@@ -1,7 +1,8 @@
 use crate::{material::*, resources::*, systems::*};
 use bevy::{
     asset::{load_internal_asset, uuid_handle},
-    prelude::{default, App, Handle, Plugin, PostUpdate, Update},
+    ecs::schedule::IntoScheduleConfigs,
+    prelude::{App, Handle, Plugin, PostUpdate, Update, default},
     shader::Shader,
     sprite_render::Material2dPlugin,
 };
@@ -46,7 +47,8 @@ impl Plugin for ParallaxPlugin {
                 (
                     initial_load_parallax_layers,
                     process_new_parallax_layer_data,
-                ),
+                )
+                    .chain(),
             )
             .add_systems(PostUpdate, move_parallax_layers);
     }
