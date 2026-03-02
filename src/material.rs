@@ -3,7 +3,7 @@ use bevy::{
     prelude::{Asset, Handle, Image, LinearRgba, TypePath, Vec2},
     render::render_resource::AsBindGroup,
     shader::ShaderRef,
-    sprite_render::Material2d,
+    sprite_render::{AlphaMode2d, Material2d},
 };
 
 /// Material for parallax rendering.
@@ -70,5 +70,10 @@ impl Material2d for ParallaxMaterial {
     #[inline]
     fn fragment_shader() -> ShaderRef {
         PARALLAX_SHADER_HANDLE.into()
+    }
+
+    #[inline]
+    fn alpha_mode(&self) -> AlphaMode2d {
+        AlphaMode2d::Blend
     }
 }
