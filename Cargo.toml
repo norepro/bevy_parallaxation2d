@@ -11,12 +11,11 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/wilzet/bevy_parallaxation2d"
 
 [dependencies]
-bevy = { version = "0.18.0", default-features = false, features = ["bevy_sprite_render"] }
+bevy = "0.18.0"
 bitflags = "2.11.0"
 
 [dev-dependencies]
-bevy = { version = "0.18.0", default-features = false, features = ["bevy_winit", "x11", "multi_threaded", "png"] }
-bevy-inspector-egui = "0.36.0"
+bevy-inspector-egui = { git = "https://github.com/taboky-dev/bevy-inspector-egui", branch = "0.18-reworked-features" }
 
 [[example]]
 name = "mountains"

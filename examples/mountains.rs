@@ -1,5 +1,5 @@
-use bevy::{color::palettes::css, prelude::*, camera::ScalingMode};
-use bevy_inspector_egui::quick::WorldInspectorPlugin;
+use bevy::{camera::ScalingMode, color::palettes::css, prelude::*};
+use bevy_inspector_egui::{bevy_egui::EguiPlugin, quick::WorldInspectorPlugin};
 use bevy_parallaxation2d::prelude::*;
 
 // This example demonstrates how to set up and use the `bevy_parallaxation2d`
@@ -12,11 +12,11 @@ const CAMERA_HEIGHT: f32 = 180.0;
 fn main() {
     App::new()
         .insert_resource(ClearColor(Srgba::hex("29ADFF").unwrap().into()))
-        .add_plugins((
-            DefaultPlugins.set(ImagePlugin::default_nearest()),
-            WorldInspectorPlugin::default(),
-            ParallaxPlugin::default(),
-        ))
+        // .add_plugins((DefaultPlugins.set(ImagePlugin::default_nearest()),))
+        .add_plugins(DefaultPlugins)
+        .add_plugins(EguiPlugin::default())
+        .add_plugins(WorldInspectorPlugin::default())
+        .add_plugins(ParallaxPlugin::default())
         .add_systems(Startup, setup)
         .add_systems(Update, (move_camera, toggle_back_layer))
         .run();
